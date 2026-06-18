@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIツールタイプ診断</title>
+    <style>
+        /* === 全体のスタイル（韓国カフェ風デザイン） === */
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #fbf9f5; /* 柔らかいベージュ系（アイボリー） */
+            color: #4a4036; /* 濃いめのブラウンでカフェっぽく */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 診断アプリのメインとなる白い箱 */
+        .app-container {
+            background-color: #ffffff;
+            border-radius: 35px; /* 角丸を多めに（大きく） */
+            box-shadow: 0 12px 35px rgba(180, 170, 160, 0.15); /* 柔らかい影 */
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 30px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* 見出しのスタイル */
+        h1 {
+            color: #b5987c; /* ラテのような柔らかいブラウン */
+            font-size: 24px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            font-size: 17px;
+            color: #6d5d52;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        /* === ボタンのスタイル === */
+        .btn {
+            background-color: #d4b595; /* ミルクティーのような色 */
+            color: #ffffff;
+            border: none;
+            border-radius: 25px; /* ぷっくりとした角丸 */
+            padding: 16px 25px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: all 0.3s ease; /* 動きをなめらかに */
+            box-shadow: 0 4px 10px rgba(212, 181, 149, 0.3); /* ボタンと同じ色の淡い影 */
+        }
+
+        /* ボタンにマウスを乗せた時の動き */
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(212, 181, 149, 0.4);
+            background-color: #c4a17d;
+        }
+
+        /* ボタンをクリックした時の動き */
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(212, 181, 149, 0.2);
+        }
+
+        /* やり直しボタン専用の色 */
+        .btn-restart {
+            background-color: #b8a99a; /* グレージュっぽく落ち着いた色 */
+            box-shadow: 0 4px 10px rgba(184, 169, 154, 0.3);
+            margin-top: 25px;
+        }
+        .btn-restart:hover { 
+            background-color: #a39485; 
+            box-shadow: 0 6px 15px rgba(184, 169, 154, 0.4);
+        }
+
+        /* === 結果画面のスタイル === */
+        .result-type {
+            font-size: 20px;
+            font-weight: bold;
+            color: #8c735d; /* 濃いめのラテカラー */
+            margin: 15px 0;
+            padding: 15px 10px;
+            background-color: #fcf9f5; /* 背景と同じか少し明るいベージュ */
+            border-radius: 20px;
+            border: 2px dashed #e8dcca; /* カフェのメニュー風の点線枠 */
+        }
+
+        .result-desc {
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.7;
+            background-color: #faf7f2;
+            padding: 20px;
+            border-radius: 20px;
+            color: #5c4e43;
+        }
+
+        /* 画面を隠すための便利なクラス */
+        .hidden {
+            display: none;
+        }
+
+        /* 質問番号の表示 */
+        .progress {
+            font-size: 13px;
+            color: #a39485;
+            margin-bottom: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- ▼▼▼ 1. スタート画面 ▼▼▼ -->
+        <div id="start-screen">
+            <h1>AIツールタイプ診断✨</h1>
+            <h2>あなたにピッタリの<br>AIツールを見つけよう！</h2>
+            <p style="color: #666; font-size: 14px; margin-bottom: 30px;">質問は全部で3つ。直感で選んでね。</p>
+            <button class="btn" onclick="startQuiz()">診断をスタート</button>
+        </div>
+
+        <!-- ▼▼▼ 2. 質問画面 ▼▼▼ -->
+        <div id="question-screen" class="hidden">
+            <div class="progress" id="progress-text">質問 1 / 3</div>
+            <h2 id="question-text">ここに質問文が入ります</h2>
+            <div id="choices-container">
+                <!-- ここにJavaScriptで選択肢ボタンが自動で作られます -->
+            </div>
+        </div>
+
+        <!-- ▼▼▼ 3. 結果画面 ▼▼▼ -->
+        <div id="result-screen" class="hidden">
+            <h1>診断結果🎉</h1>
+            <h2>あなたは...</h2>
+            <div id="result-type" class="result-type">タイプ名</div>
+            <div id="result-desc" class="result-desc">
+                説明文がここに入ります。
+            </div>
+            <button class="btn btn-restart" onclick="restartQuiz()">もう一度診断する</button>
+        </div>
+    </div>
+
+    <script>
+        /* === 診断のデータ（質問と結果） === */
+        
+        // 質問のデータ（配列の中にオブジェクトを入れています）
+        // type: A=文章作成系, B=検索系, C=効率化系, D=デザイン系
+        const questions = [
+            {
+                text: "Q1. 大学のレポート課題が出ました。まず何をする？",
+                choices: [
+                    { text: "構成案やアイデアを箇条書きで書き出す", type: "A" },
+                    { text: "関連しそうなキーワードでひたすらググる", type: "B" },
+                    { text: "過去の資料やノートを整理して見返す", type: "C" },
+                    { text: "表紙や図解など、見栄えの部分から考える", type: "D" }
+                ]
+            },
+            {
+                text: "Q2. グループワークで一番「やりたくない」役割は？",
+                choices: [
+                    { text: "全体の文章を分かりやすく清書する係", type: "A" },
+                    { text: "膨大な資料を読んで情報をまとめる係", type: "B" },
+                    { text: "スケジュール調整や全体の進行管理", type: "C" },
+                    { text: "発表用のスライドをオシャレに作る係", type: "D" }
+                ]
+            },
+            {
+                text: "Q3. AIツールに一番期待することは？",
+                choices: [
+                    { text: "自分の壁打ち相手になってアイデアを広げてほしい", type: "A" },
+                    { text: "知らないことや最新情報を正確に教えてほしい", type: "B" },
+                    { text: "面倒な単純作業や情報の整理を自動化したい", type: "C" },
+                    { text: "頭の中のふわっとしたイメージを形にしてほしい", type: "D" }
+                ]
+            }
+        ];
+
+        // 診断結果のデータ
+        const results = {
+            "A": {
+                title: "対話の天才！ ChatGPTタイプ💬",
+                desc: "<b>【あなたの特徴】</b><br>アイデア出しや文章作成が得意、またはそこを強化したいタイプです。思考を言語化するのが好きで、対話を通じて考えを深めることができます。<br><br><b>【おすすめのAIツール】</b><br>ChatGPT, Claude<br><br><b>【おすすめの使い方】</b><br>「〇〇についてのレポートの構成案を3つ出して」「この文章をもっと分かりやすく直して」と、アシスタントのように話しかけてみましょう。"
+            },
+            "B": {
+                title: "情報収集の達人！ Perplexityタイプ🔍",
+                desc: "<b>【あなたの特徴】</b><br>事実やデータに基づいた正確な情報を求めるタイプです。リサーチ力があり、膨大な情報の中から必要なものを探し出す能力に長けています。<br><br><b>【おすすめのAIツール】</b><br>Perplexity AI, Genspark<br><br><b>【おすすめの使い方】</b><br>検索エンジンの代わりにAIを使ってみましょう。AIが複数のWebサイトを読み込み、出典元のリンク付きで分かりやすくまとめて回答してくれます。"
+            },
+            "C": {
+                title: "効率化の鬼！ Notion AIタイプ⚙️",
+                desc: "<b>【あなたの特徴】</b><br>タスク管理や情報の整理整頓を重視するタイプです。無駄な作業を減らし、いかに効率よく物事を進めるかを考えるのが得意です。<br><br><b>【おすすめのAIツール】</b><br>Notion AI, Microsoft Copilot<br><br><b>【おすすめの使い方】</b><br>長文のPDF資料の要約を任せたり、授業のノートから重要なポイントを自動で抽出させたりして、インプットの時間を大幅に短縮しましょう。"
+            },
+            "D": {
+                title: "アイデアを形に！ Canva AIタイプ🎨",
+                desc: "<b>【あなたの特徴】</b><br>視覚的な表現やデザインを重視するタイプです。言葉だけでなく、図解や画像を使って直感的に相手に伝える力を持っています。<br><br><b>【おすすめのAIツール】</b><br>Canva (Magic Studio), Midjourney<br><br><b>【おすすめの使い方】</b><br>プレゼンスライドの自動生成や、テキストから画像を生成する機能を使って、資料のクオリティを爆発的にアップさせましょう。"
+            }
+        };
+
+        /* === アプリを動かすための変数 === */
+        let currentQuestionIndex = 0; // 今何問目か（0からスタート）
+        let scores = { A: 0, B: 0, C: 0, D: 0 }; // 各タイプの点数
+
+        /* === 画面を切り替える関数 === */
+        function showScreen(screenId) {
+            // 一旦すべての画面を隠す
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            // 指定された画面だけを表示する
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        /* === 診断をスタートする関数 === */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            scores = { A: 0, B: 0, C: 0, D: 0 }; // 点数をリセット
+            showQuestion(); // 最初の質問を表示
+            showScreen('question-screen'); // 質問画面に切り替え
+        }
+
+        /* === 質問を画面に表示する関数 === */
+        function showQuestion() {
+            // 現在の質問データを取得
+            const q = questions[currentQuestionIndex];
+            
+            // 質問番号と質問文を書き換える
+            document.getElementById('progress-text').innerText = `質問 ${currentQuestionIndex + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerText = q.text;
+
+            // 選択肢のボタンを作る場所を一旦空にする
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+
+            // 選択肢の数だけボタンを作って追加する
+            q.choices.forEach(choice => {
+                const button = document.createElement('button');
+                button.className = 'btn';
+                button.innerText = choice.text;
+                // ボタンが押されたら、そのタイプの点数を追加する処理を設定
+                button.onclick = () => selectAnswer(choice.type);
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        /* === 選択肢が選ばれたときの関数 === */
+        function selectAnswer(type) {
+            // 選んだタイプの点数を1増やす
+            scores[type]++;
+            
+            // 次の質問へ進む
+            currentQuestionIndex++;
+
+            // まだ質問が残っていれば次の質問を表示、終わっていれば結果を表示
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        /* === 結果を表示する関数 === */
+        function showResult() {
+            // 一番点数が高いタイプを探す
+            let maxScore = 0;
+            let resultType = 'A'; // デフォルト
+
+            for (const type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    resultType = type;
+                }
+            }
+
+            // 結果のデータを取得
+            const resultData = results[resultType];
+
+            // 画面に結果を書き込む
+            document.getElementById('result-type').innerText = resultData.title;
+            document.getElementById('result-desc').innerHTML = resultData.desc;
+
+            // 結果画面に切り替え
+            showScreen('result-screen');
+        }
+
+        /* === 最初からやり直す関数 === */
+        function restartQuiz() {
+            showScreen('start-screen');
+        }
+    </script>
+</body>
+</html>
